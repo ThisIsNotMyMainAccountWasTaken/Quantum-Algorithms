@@ -1,5 +1,7 @@
-!pip install qiskit
+import random
 from qiskit import QuantumCircuit
+
+#Creating initial meson circuit
 
 def create_quantum_circuit(n_qubits):
     if(n_qubits < 5):
@@ -16,14 +18,21 @@ def create_quantum_circuit(n_qubits):
     qc.barrier()
 
     # Initiate two mesons at both ends
-    qc.x(0)
-    qc.x(1)
-    qc.x(n_qubits - 1)
-    qc.x(n_qubits - 2)
+
+    # generating random initial states
+    st_1 = 2 * random.randint(0, (n_qubits // 2) - 1)
+    st_2 = 2 * random.randint(0, (n_qubits // 2) - 1)
+
+    qc.x(st_1)
+    qc.x(st_1 + 1)
+    qc.x(n_qubits - (st_2 + 1))
+    qc.x(n_qubits - (st_2 + 2))
+
     qc.barrier()
 
     return qc
 
+#Applying the time varying gates
 
 def apply_rzz_interaction_gates(qc, J, delta_t, num_qubits):
 
@@ -39,8 +48,6 @@ def apply_rzz_interaction_gates(qc, J, delta_t, num_qubits):
             background_charge = (-1)**i
             angle_z = -2 * J * delta_t * background_charge
             qc.rz(angle_z, i)
-
-
 
 def build_simulation_circuit(total_time, num_steps, qc, m, w, J, num_qubits):
 
@@ -62,19 +69,20 @@ def build_simulation_circuit(total_time, num_steps, qc, m, w, J, num_qubits):
 
     return qc
 
+# updated givekeys functions, returns the array of all possible states
+def GiveKeys(N):
+    keys = []
 
-N = 7 #Set N a value more than or equal to 5
-circuit = create_quantum_circuit(N)
+    base = list(("01" * ((N + 1) // 2))[:N])
 
-# Defining constants (Default values)
-mass = 0.2
-hoppping_parameter = 1.0
-gauge_coupling = 0.5
+    for idx in range(N - 3):
+        key = base.copy()
 
-#Run Params
-Time = 1
-Steps = 5
+        if key[idx] == "1":
+            key[idx:idx+4] = ["0", "1", "0", "1"]
+        else:
+            key[idx:idx+4] = ["1", "0", "1", "0"]
 
-circuit = build_simulation_circuit(Time ,Steps ,circuit ,mass, hoppping_parameter, gauge_coupling, N)
-print(f"Quantum Circuit with {N} qubits:")
-print(circuit.draw(output='text'))
+        keys.append("".join(key))
+
+    return keys

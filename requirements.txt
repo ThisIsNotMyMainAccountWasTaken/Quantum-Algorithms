@@ -1,0 +1,6 @@
+qiskit
+qiskit-aer
+matplotlib
+qiskit-ibm-runtime
+mthree
+numpy
